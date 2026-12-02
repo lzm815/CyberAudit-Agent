@@ -1,0 +1,28 @@
+version: 1
+mode: read-only
+authorized_targets_only: true
+network_scanning: false
+exploit_execution: false
+auto_fix: false
+upload_source_code: false
+severity:
+  fail_on:
+    - CRITICAL
+    - HIGH
+scanners:
+  semgrep: true
+  gitleaks: true
+  trivy: true
+  dotnet_vulnerable_packages: true
+  npm_audit: true
+exclude:
+  directories:
+    - .git
+    - node_modules
+    - bin
+    - obj
+    - dist
+    - coverage
+  files:
+    - "*.min.js"
+    - "*.map"

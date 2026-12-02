@@ -1,0 +1,61 @@
+name: Security Audit
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  dependency-and-static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect stack
+        id: detect
+        shell: bash
+        run: |
+          if find . -name '*.sln' -o -name '*.csproj' | grep -q .; then echo "dotnet=true" >> "$GITHUB_OUTPUT"; fi
+          if [ -f package-lock.json ]; then echo "npm=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Setup .NET
+        if: steps.detect.outputs.dotnet == 'true'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: NuGet vulnerable package check
+        if: steps.detect.outputs.dotnet == 'true'
+        shell: bash
+        run: |
+          while IFS= read -r p; do
+            dotnet list "$p" package --vulnerable --include-transitive
+          done < <(find . -name '*.csproj' -not -path '*/obj/*' -not -path '*/bin/*')
+
+      - name: Setup Node
+        if: steps.detect.outputs.npm == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: npm audit
+        if: steps.detect.outputs.npm == 'true'
+        run: npm audit --audit-level=high
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/security-audit
+            p/secrets

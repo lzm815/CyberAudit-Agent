@@ -1,0 +1,6 @@
+# Project-level Codex configuration example.
+# Review the current Codex documentation before enabling additional capabilities.
+# Keep network access and write permissions disabled for the initial audit pass.
+
+approval_policy = "on-request"
+sandbox_mode = "read-only"

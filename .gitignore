@@ -1,0 +1,13 @@
+reports/*
+!reports/.gitkeep
+.env
+.env.*
+!.env.example
+*.user
+*.suo
+bin/
+obj/
+node_modules/
+dist/
+coverage/
+.secrets/
